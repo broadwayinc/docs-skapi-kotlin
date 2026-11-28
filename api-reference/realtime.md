@@ -16,7 +16,7 @@ CompletableFuture<Void> connectRealtime(Consumer<Map<String, Object>> callback) 
 
 :::
 
-Opens the realtime connection and returns once it is open. `callback(event)` runs on a background thread for every event; see [Events](/realtime/connecting#events). On Android, post to the main thread before touching views. Called again while connected, it only swaps the callback (a connection the [request status push](/api-reference/api-bridge#onrequeststatus) opened becomes yours, and is no longer closed for you). The connection reopens on its own after a drop.
+Opens the realtime connection and returns once it is open. `callback(event)` runs on a background thread for every event; see [Events](/realtime/connecting#events). `"message"` and `"private"` events carry `sender_type` (`"owner"`, `"admin"` or `"user"`), set by the server from the sender's login; see [Trusting the Sender](/realtime/trust). On Android, post to the main thread before touching views. Called again while connected, it only swaps the callback (a connection the [request status push](/api-reference/api-bridge#onrequeststatus) opened becomes yours, and is no longer closed for you). The connection reopens on its own after a drop.
 
 The server's request status changes (`"#code": "CSR_STATUS"`, sent to every connection of the user) never reach `callback`; listen to them with [onRequestStatus](/api-reference/api-bridge#onrequeststatus).
 
@@ -93,6 +93,15 @@ CompletableFuture<Map<String, Object>> postRealtime(Object message, String recip
 Sends any JSON value to a user (`recipient` is a user ID) or to the group you joined (`recipient` is its name). Returns `{"type": "success", "message": "Message sent."}`.
 
 `notification`: `{"title": <string>, "body": <string>, "config"?: {"always": <boolean>}}`, a web push for recipients in a browser. See [Notifications](/realtime/groups#notifications).
+
+The return value means the message left this app. The server then checks the project's [send limits](/realtime/limits); a refusal reaches the `connectRealtime` callback as `{"type": "error", "message": ...}`, with one of:
+
+| message | what happens |
+|---|---|
+| `Limit reached: a user can send N realtime messages a minute.` | The message is not delivered. |
+| `This project does not allow users to send realtime messages.` | The message is not delivered. |
+| `Limit reached: a user can send N notifications a minute. The notification was not sent.` | The message is delivered, without its notification. |
+| `This project does not allow users to send notifications. The notification was not sent.` | The message is delivered, without its notification. |
 
 ### Errors
 

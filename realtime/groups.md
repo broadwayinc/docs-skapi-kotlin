@@ -100,6 +100,14 @@ skapi.postRealtime(
 
 `title` and `body` are required strings, together at most 3 KB. By default the notification is sent only to recipients who are not connected; `"always" to true` sends it to everyone. A message with a notification is never sent together with other posts.
 
+### Send limits
+
+The project owner can limit how many realtime messages and notifications each user sends in a minute. A message the server refuses still returns `Message sent.` here; the refusal reaches your callback as an `"error"` event. See [Send Limits](/realtime/limits).
+
+### Who sent it
+
+Every `"message"` and `"private"` event carries `sender_type` (`"owner"`, `"admin"` or `"user"`), set by the server from the sender's login. Use it, not a label inside the message, to tell an admin's message from a user's. See [Trusting the Sender](/realtime/trust).
+
 ## Listing groups
 
 [getRealtimeGroups](/api-reference/realtime#getrealtimegroups) lists the groups that have members right now:
