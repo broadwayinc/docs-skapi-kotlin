@@ -302,7 +302,7 @@ CompletableFuture<String> resetPassword(String email, String code, String newPas
 
 :::
 
-Sets a new password with the code from `forgotPassword()`. Returns `"SUCCESS: New password has been set."` A wrong or expired code throws the server's code and message, for example `CodeMismatchException`. The e-mail and the new password are checked like at [signup](#signup).
+Sets a new password with the code from `forgotPassword()`. Returns `"SUCCESS: New password has been set."` A wrong or expired code throws the server's code and message, for example `CodeMismatchException`. The e-mail and the new password are checked like at [signup](#signup). For an account that also signs in with OpenID, see [A password of their own](/authentication/openid#a-password-of-their-own).
 
 ## verifyEmail
 
@@ -405,14 +405,21 @@ CompletableFuture<Map<String, Object>> openIdLogin(String token, String id, Obje
 
 :::
 
-Signs in through the OpenID logger `id` with a token from the provider, creating the account on first use. `merge = JsonPrimitive(true)` merges into an existing account with the same login ID; a `JsonArray` of attribute names (or one name as a string) also copies those OpenID attributes. `template = jsonOf("welcome" to "<message_id>")` uses an uploaded template for the welcome e-mail.
+Signs in through the OpenID logger `id` with a token from the provider, creating the account on first use. `merge = JsonPrimitive(true)` merges into an existing account with the same login ID; a `JsonArray` of attribute names (or one name as a string) also copies those OpenID attributes. A merge replaces the account's password, signs the account out on every device and turns off an authenticator app left on it; an e-mail that is not the provider's stops counting as verified. An existing OpenID account, including one created by an earlier SDK version, is signed out on its other devices once, on its first OpenID sign-in from 2.8.0, while it moves to the new sign-in; an authenticator app the user set up stays on, unless the account was taken over through a merge (also one merged through 2.7.0 or older) or was not proven to belong to the user. The user can set a password of their own afterwards with [forgotPassword](#forgotpassword); it keeps working next to OpenID sign-in when the reset code went to the e-mail the provider shares. After a reset whose code went to another e-mail, the account's existing sessions stop being renewed, so the user signs in again, and the next OpenID sign-in takes the account over again (with `merge` if it throws `ACCOUNT_EXISTS`), which replaces that password and signs the account out on every device. `template = jsonOf("welcome" to "<message_id>")` uses an uploaded template for the welcome e-mail.
+
+No password reaches the app: the server answers with a sign-in proof that lives 5 minutes, and the SDK finishes the sign-in with it at once. Accounts with two-step login, and objects made with `encryption`, sign in as before 2.8.0. See [OpenID Login](/authentication/openid).
 
 Returns `{"userProfile": {...}, "openid": {...}}`. Can throw `MFA_REQUIRED`, `USER_IS_DISABLED` and `REQUEST_EXCEED` like [login](#login).
 
 | code | message |
 |---|---|
-| `ACCOUNT_EXISTS` | `The account already exists.` (retry with `merge`) |
+| `ACCOUNT_EXISTS` | `The account already exists.` (ask the user, then retry with `merge`) |
 | `INVALID_REQUEST` | `The account needs to be confirmed.` |
+| `INVALID_REQUEST` | `The OpenID provider has not verified this e-mail.` (the logger identifies users by e-mail and the provider says the e-mail is not verified) |
+| `INVALID_REQUEST` | `The OpenID sign-in could not be completed. Please try again.` (the sign-in proof was refused or expired: call again) |
+| `INVALID_REQUEST` | `The account changed during the OpenID sign-in. Please try again.` (the account changed while the sign-in was being completed, for example a password reset finished at the same moment: call again) |
+| `INVALID_REQUEST` | `This account signs in with its password and an authenticator app code. Sign in with the password.` |
+| `INVALID_REQUEST` | `This account has its own password. Update the app to the latest Skapi SDK to sign in with OpenID, or sign in with the password.` (with `encryption`, or 2.7.0 and older) |
 | `EXISTS` | `The login ID of this OpenID account is already used by another account.` |
 | `INVALID_PARAMETER` | `"merge" should be type: <boolean \| string[]>.` / `"merge" array items should be type: <string>.` |
 | `INVALID_PARAMETER` | `"template.welcome" should be a non-empty <string> (template message_id).` |

@@ -88,4 +88,6 @@ System.out.println(skapi.resetPassword("user@example.com", "123456", "new passwo
 
 :::
 
+A user who signs in with OpenID can set a password of their own the same way. It keeps working next to OpenID sign-in when the reset code went to the e-mail the OpenID provider shares. After a reset whose code went to another e-mail, the account's existing sessions stop being renewed, so the user signs in again, and the next OpenID sign-in from 2.8.0 takes the account over again (with `merge` if it throws `ACCOUNT_EXISTS`), which replaces that password and signs the account out on every device. A reset that finishes while an OpenID sign-in is being completed makes that sign-in throw `INVALID_REQUEST` (`The account changed during the OpenID sign-in. Please try again.`); signing in again works. See [OpenID Login](/authentication/openid#a-password-of-their-own).
+
 Resetting the password does not turn off [two-step login](/authentication/mfa#lost-phone). It does sign the account out on every other device: each one is signed out the next time it refreshes its login (within a day at most).

@@ -105,7 +105,7 @@ Map<String, Object> logIn(String email, String password) throws Exception {
 - **3 minutes.** Call `verifyMfa()` within 3 minutes of `login()`. After that it throws `INVALID_REQUEST` (`The sign-in has expired. Call login() again.`).
 - **Same object.** The waiting login is kept in memory on this `Skapi` object only, never in `storage`. A new object, or an app process that was restarted, must call `login()` again.
 - **Wrong code.** `INVALID_CODE` (`Incorrect authenticator code.`) can be retried with the next code. A code that was already used throws `INVALID_CODE` too: wait for the app to show a new one.
-- [`openIdLogin()`](/authentication/openid) works the same way. `verifyMfa()` then returns the profile alone, without the `openid` values.
+- [`openIdLogin()`](/authentication/openid#two-step-login) works the same way. `verifyMfa()` then returns the profile alone, without the `openid` values. An account that has both a password of its own and two-step login cannot sign in with OpenID: `openIdLogin()` throws `INVALID_REQUEST` (`This account signs in with its password and an authenticator app code. Sign in with the password.`). A [merge with an OpenID login](/authentication/openid#merging-with-an-existing-account), or an OpenID sign-in on an account that was not proven to belong to the user, turns two-step login off; the user can turn it on again once signed in. An existing OpenID account's first OpenID sign-in from 2.8.0 keeps it on: it only signs the account out on its other devices once (see [Existing accounts](/authentication/openid#existing-accounts)).
 
 ## Checking and turning it off
 
