@@ -96,7 +96,7 @@ CompletableFuture<Map<String, Object>> getEncryptionStatus()
 
 ```json
 {"status": "disabled"}
-{"status": "locked", "reason": "NO_SESSION_KEY" | "OPENID_UNSUPPORTED", "user_id"?: ..., "fingerprint"?: ...}
+{"status": "locked", "reason": "NO_SESSION_KEY", "user_id"?: ..., "fingerprint"?: ...}
 {"status": "unlocked", "user_id": "...", "fingerprint": "..."}
 ```
 
@@ -186,7 +186,7 @@ CompletableFuture<Map<String, Object>> unlockEncryptionWithRecoveryCode(String c
 
 :::
 
-Unlocks encryption with the saved encryption recovery code, for a user signed in after a password reset. With `password`, the keyring opens with that password from now on. The code is replaced by a new one.
+Unlocks encryption with the saved encryption recovery code, for a user signed in after a password reset. With `password`, the keyring opens with that password from now on. `password` must be the account's current password: it is checked with the sign-in service before anything changes, and the session is left alone. A session that [openIdLogin](/api-reference/authentication#openidlogin) signed in is not checked, since the app never saw its password. The code is replaced by a new one. See [Encryption recovery codes](/database/encryption#encryption-recovery-codes).
 
 ```json
 {"status": "unlocked", "repaired": <boolean>, "encryptionRecoveryCode": "<new code>" | null}
@@ -197,6 +197,8 @@ Unlocks encryption with the saved encryption recovery code, for a user signed in
 | `INVALID_REQUEST` | `Encryption is not enabled for this instance.` |
 | `INVALID_REQUEST` | `User login is required. Reset the password and log in first, then use the encryption recovery code.` |
 | `INVALID_PARAMETER` | `"code" is required.` |
+| `INCORRECT_USERNAME_OR_PASSWORD` | `The password is not this account's current password.` (nothing changed) |
+| `REQUEST_EXCEED` | `Too many attempts. Please try again later.` |
 | `NOT_EXISTS` | `This account has no encryption keyring, so there is nothing to recover.` |
 | `ENCRYPTION_BAD_RECOVERY_CODE` | `That does not look like an encryption recovery code: expected 28 characters, got <n>.` / `... "<c>" is not a valid character.` / `That encryption recovery code has a typo in it: the check characters do not match.` / `That encryption recovery code did not open the keyring. ...` |
 
