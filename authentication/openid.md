@@ -117,24 +117,30 @@ An account that was merged through an SDK older than 2.8.0 goes through this onc
 After a merge, the old password stops working at once. This cannot be undone.
 :::
 
+With [record encryption](/database/encryption) on, an account that already had encryption set up (it had signed in with its password while encryption was on) has its encrypted records locked with the old password, so after a merge the user needs their encryption recovery code once. The merge sign-in succeeds with encryption locked; in that session, `unlockEncryptionWithRecoveryCode(code)` (or `unlockEncryption()` with the old password) opens the records, and from then on OpenID sign-ins on any device open them by themselves. An account that never signed in while encryption was on needs no code: the merge sign-in sets encryption up. See [When the recovery code is needed](/database/encryption#when-the-recovery-code-is-needed).
+
 An existing account that has not confirmed its signup yet cannot be merged: `openIdLogin()` throws `INVALID_REQUEST` (`The account needs to be confirmed.`).
 
 ## A password of their own
 
 A user who signs in with OpenID, including after a merge, can also set a password of their own with the normal [password reset](/authentication/password#forgot-password): [`forgotPassword()`](/api-reference/authentication#forgotpassword) with the account's e-mail, then [`resetPassword()`](/api-reference/authentication#resetpassword). The reset code goes to the account's verified e-mail. `login()` with the e-mail and the new password then works.
 
-A password reset whose code went to the e-mail the OpenID provider shares keeps working next to OpenID sign-in.
+In an app with encryption off, a password reset whose code went to the e-mail the OpenID provider shares keeps working next to OpenID sign-in. With [record encryption](#record-encryption) on, `openIdLogin()` is refused after any password reset and the user signs in with `login()` (see below).
 
-After a password reset whose code went to another e-mail, the account's existing sessions stop being renewed, so the user signs in again. The next OpenID sign-in from 2.8.0 takes the account over again: it replaces that password and signs the account out on every device. If that sign-in throws `ACCOUNT_EXISTS`, the takeover happens when it is called again with `merge`.
+After a password reset whose code went to another e-mail, the account's existing sessions stop being renewed, so the user signs in again. In an app with encryption off, the next OpenID sign-in from 2.8.0 takes the account over again: it replaces that password and signs the account out on every device. If that sign-in throws `ACCOUNT_EXISTS`, the takeover happens when it is called again with `merge`.
 
 The reset finds the account by its e-mail as login ID, so it works for an account whose login ID is its e-mail: one merged into an e-mail account, or one made by an OpenID logger whose username attribute is the e-mail.
 
 If the account also has [two-step login](#two-step-login) on, it then signs in with the password and the code only.
 
+With [record encryption](#record-encryption) on, the user signs in with `login()` and that password from then on, and unlocks once with their encryption recovery code and the new password. See [When the recovery code is needed](/database/encryption#when-the-recovery-code-is-needed).
+
 ## Record encryption
 
-With [record encryption](/database/encryption) on (`Skapi("<Project ID>", encryption = EncryptionOptions())`), `openIdLogin()` signs in the way it did before 2.8.0, with the password Skapi makes for the account, and nothing changes for these apps. Encryption works for OpenID users with nothing extra to set up: the SDK sets up and unlocks the user's keyring with that password, exactly as for a password login, and the first OpenID sign-in creates the [encryption recovery code](/database/encryption#encryption-recovery-codes), so show it to OpenID users too. See [OpenID users](/database/encryption#openid-users). In such an app a merge replaces the password as before, and an account that holds a password of its own cannot sign in with OpenID: `openIdLogin()` throws `INVALID_REQUEST` (`This account has its own password. Update the app to the latest Skapi SDK to sign in with OpenID, or sign in with the password.`), and the user signs in with `login()`.
+With [record encryption](/database/encryption) on (`Skapi("<Project ID>", encryption = EncryptionOptions())`), `openIdLogin()` signs in the way it did before 2.8.0, with the password Skapi makes for the account, and nothing changes for these apps. Encryption works for OpenID users with nothing extra to set up: the SDK sets up and unlocks the user's keyring with that password, exactly as for a password login, and the first OpenID sign-in creates the [encryption recovery code](/database/encryption#encryption-recovery-codes), so show it to OpenID users too. See [OpenID users](/database/encryption#openid-users). In such an app a merge replaces the password as before, and an account that went through a password reset cannot sign in with OpenID: the user signs in with `login()`. `openIdLogin()` usually throws `ACCOUNT_EXISTS` (`The account already exists.`), and calling again with `merge` does not help; it throws `INVALID_REQUEST` (`This account has its own password. Update the app to the latest Skapi SDK to sign in with OpenID, or sign in with the password.`) only when the account had signed in with OpenID through a 2.8.0 app with encryption off and the reset code went to the e-mail the provider shares.
+
+A normal OpenID sign-in never needs the encryption recovery code. It is needed once after a password reset, after a merge when the account already had encryption set up (it had signed in with its password while encryption was on), after the OpenID logger is deleted and registered again (rare), and once after each change of the server key Skapi uses for OpenID sign-in (rare). See [When the recovery code is needed](/database/encryption#when-the-recovery-code-is-needed).
 
 ## Older SDK versions
 
-Apps on skapi-kotlin or skapi-java 2.7.0 or older keep signing in with OpenID as before, except on an account that holds a password of its own after a password reset. There `openIdLogin()` throws `INVALID_REQUEST` (`This account has its own password. Update the app to the latest Skapi SDK to sign in with OpenID, or sign in with the password.`). Update the dependency to `2.8.0` (see [Version History](/versionlog/versions)).
+Apps on skapi-kotlin or skapi-java 2.7.0 or older keep signing in with OpenID as before, except on an account whose reset password the server marked as its own (see above). There `openIdLogin()` throws `INVALID_REQUEST` (`This account has its own password. Update the app to the latest Skapi SDK to sign in with OpenID, or sign in with the password.`). Update the dependency to `2.8.0` (see [Version History](/versionlog/versions)).
