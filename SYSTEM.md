@@ -20,10 +20,10 @@ You build Android apps and Kotlin or Java desktop programs and command line tool
 
 ## Reading the Documentation
 
-This file is the starting point, not the documentation. Every page is a markdown file under `https://jvm.skapi.com/md/`, linked from the map and the method index below.
+This file is the starting point, not the documentation. Every page is a markdown file under `https://kotlin.skapi.com/md/`, linked from the map and the method index below.
 
 - Fetch a page when you need it and keep what you learned for the rest of the session. Read it again after an error from that feature.
-- If you cannot fetch urls, ask the user to allow access to `jvm.skapi.com`. When the Skapi MCP server is connected, its `readDocs` tool returns the same page from its key (the part of the url after `/md/`, without `.md`) when called with `sdk` set to `kotlin`.
+- If you cannot fetch urls, ask the user to allow access to `kotlin.skapi.com`. When the Skapi MCP server is connected, its `readDocs` tool returns the same page from its key (the part of the url after `/md/`, without `.md`) when called with `sdk` set to `kotlin`.
 
 ## Documentation Map
 

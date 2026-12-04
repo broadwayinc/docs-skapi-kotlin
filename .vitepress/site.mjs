@@ -2,7 +2,7 @@
 // agent-docs.mjs (the base prompt SKAPI.md, md/<page>.md and llms.txt for AI agents).
 
 /** Where the site is served. */
-export const ORIGIN = 'https://jvm.skapi.com'
+export const ORIGIN = 'https://kotlin.skapi.com'
 /** The id of this SDK in sdk-platforms.mjs. */
 export const SDK_ID = 'jvm'
 /** The SDK's package name, as the base prompt names it. */

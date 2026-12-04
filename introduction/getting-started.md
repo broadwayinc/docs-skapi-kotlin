@@ -427,7 +427,7 @@ new SkapiJava(
 
 An AI coding agent can write your skapi-kotlin app. Give it Skapi's base prompt for skapi-kotlin:
 
-- **[SKAPI.md](https://jvm.skapi.com/SKAPI.md)** (<a href="/SKAPI.md" download="SKAPI.md">download</a>): the rules for building an Android, Kotlin or Java app, a map of this documentation and an index of every skapi-kotlin method. Each entry links to its page under `https://jvm.skapi.com/md/` (every page of this site as raw markdown), and the agent opens a page when it builds that feature, so it needs to be able to open public web pages.
+- **[SKAPI.md](https://kotlin.skapi.com/SKAPI.md)** (<a href="/SKAPI.md" download="SKAPI.md">download</a>): the rules for building an Android, Kotlin or Java app, a map of this documentation and an index of every skapi-kotlin method. Each entry links to its page under `https://kotlin.skapi.com/md/` (every page of this site as raw markdown), and the agent opens a page when it builds that feature, so it needs to be able to open public web pages.
 
 To use it:
 
