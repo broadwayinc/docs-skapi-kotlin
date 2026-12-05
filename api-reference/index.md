@@ -39,7 +39,7 @@ From Java, every method below has the same name on `SkapiJava` and returns a `Co
 | [`openIdLogin(token, id, merge = null, template = null)`](/api-reference/authentication#openidlogin) | signs in through an OpenID provider |
 | [`anonymousLogin()`](/api-reference/authentication#anonymouslogin) | a temporary account without e-mail or password |
 | [`verifyAnonymousSession()`](/api-reference/authentication#verifyanonymoussession) | checks a restored temporary account still exists |
-| [`setupMfa()`](/api-reference/authentication#setupmfa) / [`enableMfa(code)`](/api-reference/authentication#enablemfa) / [`disableMfa()`](/api-reference/authentication#disablemfa) / [`getMfaStatus()`](/api-reference/authentication#getmfastatus) | two-step login with an authenticator app |
+| [`setupMfa()`](/api-reference/authentication#setupmfa) / [`enableMfa(code, password)`](/api-reference/authentication#enablemfa) / [`disableMfa(code or password)`](/api-reference/authentication#disablemfa) / [`getMfaStatus()`](/api-reference/authentication#getmfastatus) | two-step login with an authenticator app |
 
 ## [Database](/api-reference/database)
 

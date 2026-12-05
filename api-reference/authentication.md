@@ -483,20 +483,23 @@ Starts two-step login setup. Returns `{"secret": "...", "uri": "..."}`: show `ur
 ::: code-group
 
 ```kotlin [Kotlin]
-suspend fun enableMfa(code: String): String
+suspend fun enableMfa(code: String, password: String? = null): String
 ```
 
 ```java [Java]
-CompletableFuture<String> enableMfa(String code)
+CompletableFuture<String> enableMfa(String code, String password)  // password can be left out
 ```
 
 :::
 
-Checks a code from the app and turns two-step login on. Returns `"SUCCESS: MFA has been enabled."`
+Checks a code from the app and turns two-step login on, after [setupMfa](#setupmfa). Returns `"SUCCESS: MFA has been enabled."` With `password` (the account password), the account is also signed out on every other device and this one stays logged in with a new login (an account that already has two-step login on keeps its devices). See [Signing out other devices](/authentication/mfa#signing-out-other-devices).
 
 | code | message |
 |---|---|
-| `INVALID_CODE` | `Incorrect authenticator code.` (nothing changed) |
+| `INVALID_CODE` | `Incorrect authenticator code.` / `This authenticator code was already used. Wait for the next code.` (nothing changed) |
+| `INCORRECT_USERNAME_OR_PASSWORD` | `The password is not this account's current password.` (nothing changed) |
+| `INVALID_REQUEST` | `This session was signed in with an OpenID provider and has no password to check. Turn on MFA without "password".` |
+| `INVALID_REQUEST` | `Every session was signed out, but this one could not sign in again. MFA is still off: sign in and turn it on again.` (this object is signed out) |
 | `INVALID_REQUEST` | `Call setupMfa() first.` |
 | `INVALID_PARAMETER` | `"code" should be the 6 digit code from the authenticator app.` |
 | `REQUEST_EXCEED` | `Too many attempts. Please try again later.` |
@@ -506,16 +509,25 @@ Checks a code from the app and turns two-step login on. Returns `"SUCCESS: MFA h
 ::: code-group
 
 ```kotlin [Kotlin]
-suspend fun disableMfa(): String
+suspend fun disableMfa(code: String? = null, password: String? = null): String
 ```
 
 ```java [Java]
-CompletableFuture<String> disableMfa()
+CompletableFuture<String> disableMfa(String code, String password)  // password can be left out; pass null for the one not given
 ```
 
 :::
 
-Turns two-step login off. Returns `"SUCCESS: MFA has been disabled."`
+Turns two-step login off. Needs proof: `code`, a current 6 digit code from the authenticator app (spaces are ignored), or `password`, the account's password. When both are given, the code is used. The password is checked without replacing the current session. Returns `"SUCCESS: MFA has been disabled."`, also when it was already off (then nothing is checked). See [Checking and turning it off](/authentication/mfa#checking-and-turning-it-off).
+
+| code | message |
+|---|---|
+| `INVALID_PARAMETER` | `A current code from the authenticator app ("code") or the account password ("password") is required to turn off MFA.` |
+| `INVALID_PARAMETER` | `"code" should be the 6 digit code from the authenticator app.` |
+| `INVALID_CODE` | `Incorrect authenticator code.` / `This authenticator code was already used. Wait for the next code.` (MFA stays on) |
+| `INCORRECT_USERNAME_OR_PASSWORD` | `The password is not this account's current password.` (MFA stays on) |
+| `INVALID_REQUEST` | `This session was signed in with an OpenID provider and has no password to check. Give a current code from the authenticator app instead.` |
+| `REQUEST_EXCEED` | `Too many attempts. Please try again later.` |
 
 ## getMfaStatus
 

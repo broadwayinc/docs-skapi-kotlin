@@ -64,6 +64,8 @@ If the account has [two-step login](/authentication/mfa) on, `openIdLogin()` thr
 
 An account that has both a password of its own and an authenticator app cannot sign in with OpenID. `openIdLogin()` throws `INVALID_REQUEST` (`This account signs in with its password and an authenticator app code. Sign in with the password.`): the user signs in with `login()` and the code.
 
+In a session `openIdLogin()` signed in, [`disableMfa()`](/api-reference/authentication#disablemfa) takes a code from the authenticator app, not a password: the app never had the account's password. See [Two-step login and OpenID accounts](/authentication/mfa#two-step-login-and-openid-accounts).
+
 ## Merging with an existing account
 
 If the user already signed up with a password using the same login ID, `openIdLogin()` throws `ACCOUNT_EXISTS` (`The account already exists.`). Ask the user, then merge the OpenID login into that account with `merge`:

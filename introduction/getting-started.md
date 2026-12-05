@@ -25,19 +25,19 @@ In your module's `build.gradle.kts`:
 
 ```kotlin [Kotlin]
 dependencies {
-    implementation("com.skapi:skapi-kotlin:2.8.0")
+    implementation("com.skapi:skapi-kotlin:2.9.0")
 
     // Android apps, also:
-    implementation("com.skapi:skapi-android:2.8.0")
+    implementation("com.skapi:skapi-android:2.9.0")
 }
 ```
 
 ```kotlin [Java]
 dependencies {
-    implementation("com.skapi:skapi-java:2.8.0")
+    implementation("com.skapi:skapi-java:2.9.0")
 
     // Android apps, also:
-    implementation("com.skapi:skapi-android:2.8.0")
+    implementation("com.skapi:skapi-android:2.9.0")
 }
 ```
 

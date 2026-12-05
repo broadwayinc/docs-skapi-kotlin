@@ -1,18 +1,28 @@
 # Version History
 
-### Current version: 2.8.0
+### Current version: 2.9.0
 
 ::: code-group
 
 ```kotlin [Kotlin]
-implementation("com.skapi:skapi-kotlin:2.8.0")
+implementation("com.skapi:skapi-kotlin:2.9.0")
 ```
 
 ```kotlin [Java]
-implementation("com.skapi:skapi-java:2.8.0")
+implementation("com.skapi:skapi-java:2.9.0")
 ```
 
 :::
+
+**2.9.0**
+
+Changes:
+
+- **`disableMfa()` needs proof.** Turning two-step login off now takes a current code from the authenticator app or the account's password: `disableMfa(code = "123456")` or `disableMfa(password = "...")` in Kotlin, `disableMfa("123456")` or `disableMfa(null, "...")` in Java, so a phone or computer left signed in cannot switch the second step off. A wrong code throws `INVALID_CODE`, a wrong password `INCORRECT_USERNAME_OR_PASSWORD` (`The password is not this account's current password.`), and two-step login stays on. The password is checked without replacing the current session. In a session signed in with `openIdLogin()` the user gives a code (a password is refused). An account with two-step login off already returns `SUCCESS: MFA has been disabled.` without a check. **Breaking:** `disableMfa()` with neither throws `INVALID_PARAMETER`, and the Java method takes the code (or `null`) as its first argument; add the user's code or password to the call. See [Checking and turning it off](/authentication/mfa#checking-and-turning-it-off).
+- **`enableMfa()` can sign out other devices.** Pass the account's `password` with the code, `enableMfa("123456", password = "...")` in Kotlin or `enableMfa("123456", "...")` in Java, and the account is signed out on every other device while this one stays logged in, so a phone or computer signed in before two-step login was on cannot carry on without the code. A wrong password throws `INCORRECT_USERNAME_OR_PASSWORD` and nothing changes. In a session signed in with `openIdLogin()`, turn it on without `password` (with one, it throws `INVALID_REQUEST`). An account that already has two-step login on keeps its devices. Without `password` it works as before. See [Signing out other devices](/authentication/mfa#signing-out-other-devices).
+- **`enableMfa()` and `disableMfa()` read Cognito's answers like `verifyMfa()`.** A code that was already used throws `INVALID_CODE` (`This authenticator code was already used. Wait for the next code.`), and too many failed tries throw `REQUEST_EXCEED`.
+- **Docs: two-step login and OpenID accounts.** Every case of an OpenID account with an authenticator app is now on one page: when `openIdLogin()` asks for the code, when it refuses and the user signs in with the password, and what record encryption, merging and turning it off change. See [Two-step login and OpenID accounts](/authentication/mfa#two-step-login-and-openid-accounts).
+- `SKAPI_VERSION` reads `"2.9.0"`.
 
 **2.8.0**
 
