@@ -16,7 +16,7 @@ CompletableFuture<Object> consumeTicket(String ticketId, String method, Object d
 
 :::
 
-Calls a ticket of the project, at `https://<first 4 characters of the service ID>.skapi.dev/`.
+Calls a ticket of the project, at `https://<first 4 characters of the Service ID>.skapi.dev/`. The SDK reads the Service ID out of the Project ID; the two are different values.
 
 | argument | |
 |---|---|
