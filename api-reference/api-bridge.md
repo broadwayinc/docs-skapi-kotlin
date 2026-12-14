@@ -74,7 +74,7 @@ Returns:
 | `INVALID_PARAMETER` | `"<name>" needs a filename.` / `"<name>" cannot be read: <reason>.` (a `FileUpload` in a multipart form) |
 | `INVALID_PARAMETER` | `Multipart body is too large: <n> bytes once base64 encoded, and the limit is 2031616. Upload the file first and send its url instead.` |
 | `INVALID_REQUEST` | `Data should not exceed 2MB` (`form`) |
-| `INVALID_REQUEST` | `Invalid clientSecretName.` / `No access to client secret.` (a locked secret and no signed-in user, or a lower access group) |
+| `INVALID_REQUEST` | `Invalid clientSecretName.` / `No access to client secret.` (a key above access group 0 and no signed-in user, or a signed-in user below the key's access group) |
 | `INVALID_REQUEST` | a URL the secret's destinations do not allow |
 | `INVALID_REQUEST` | `Invalid queue name. Queue names cannot contain colons.` |
 | `ERROR` | the destination could not be reached (inline request) |
