@@ -81,19 +81,42 @@ They cannot delete records either: [deleteRecords](/api-reference/database#delet
 
 ## Reading while signed out
 
-A signed-out caller can read only `"public"` records. Naming any other access group throws `INVALID_PARAMETER`: `Unsigned users have no access to records with access group.`
-
-### Require Login
-
-When the project's **Require Login** setting is on (in the project settings on skapi.com), [getRecords](/api-reference/database#getrecords) refuses signed-out callers before anything is sent:
+**Public records are for everyone, signed in or not.** Your users need an account to save their own data, not to read what is public:
 
 ::: code-group
 
 ```kotlin [Kotlin]
-try {
-    skapi.getRecords(jsonOf("table" to jsonOf("name" to "posts", "access_group" to "public")))
+val posts = skapi.getRecords(jsonOf("table" to jsonOf("name" to "posts", "access_group" to "public")))
+```
+
+```java [Java]
+var posts = skapi.getRecords(SkapiJson.obj("table", SkapiJson.obj("name", "posts", "access_group", "public"))).get();
+```
+
+:::
+
+Every other access group is refused to a signed-out caller, with `INVALID_PARAMETER`: `Unsigned users have no access to records with access group.`
+
+::: warning
+Public means public. Anyone who knows your Project ID can read every public record in full, also without your app. Never save personal or secret data in a public record.
+:::
+
+### Require Login
+
+The server serves public records to everyone. This SDK looks at one project setting first, **Require Login**, and a project that has never set it counts as on. While it is on, [getRecords](/api-reference/database#getrecords) throws `REQUIRE_LOGIN` for a signed-out caller before anything is sent.
+
+To read public records without asking for an account, sign in with [anonymousLogin](/authentication/anonymous) when that happens. It makes a temporary account and needs no e-mail or password:
+
+::: code-group
+
+```kotlin [Kotlin]
+val query = jsonOf("table" to jsonOf("name" to "posts", "access_group" to "public"))
+val posts = try {
+    skapi.getRecords(query)
 } catch (err: SkapiException) {
-    if (err.code == "REQUIRE_LOGIN") println("Sign in first")
+    if (err.code != "REQUIRE_LOGIN") throw err
+    skapi.anonymousLogin()
+    skapi.getRecords(query)
 }
 ```
 
@@ -101,17 +124,20 @@ try {
 import com.skapi.SkapiException;
 import java.util.concurrent.ExecutionException;
 
+var query = SkapiJson.obj("table", SkapiJson.obj("name", "posts", "access_group", "public"));
 try {
-    skapi.getRecords(SkapiJson.obj("table", SkapiJson.obj("name", "posts", "access_group", "public"))).get();
+    skapi.getRecords(query).get();
 } catch (ExecutionException e) {
     SkapiException err = (SkapiException) e.getCause();
-    if ("REQUIRE_LOGIN".equals(err.getCode())) System.out.println("Sign in first");
+    if (!"REQUIRE_LOGIN".equals(err.getCode())) throw e;
+    skapi.anonymousLogin().get();
+    skapi.getRecords(query).get();
 }
 ```
 
 :::
 
-The message is `This project requires users to sign in before reading its database, so "getRecords" is not available to a signed-out visitor.` Signed-in users are not affected, and neither are [getTables, getTags, getIndexes and getUniqueId](/database/index-tags#table-tag-and-index-information). The setting is a guard in the SDK, not an access rule on the server: data that must stay hidden from signed-out callers belongs in an access group above `"public"`.
+The message is `This project requires users to sign in before reading its database, so "getRecords" is not available to a signed-out visitor.` Signed-in users are not affected, and neither are [getTables, getTags, getIndexes and getUniqueId](/database/index-tags#table-tag-and-index-information).
 
 ## Next
 
