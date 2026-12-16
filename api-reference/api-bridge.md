@@ -37,7 +37,7 @@ Calls another API from Skapi's server.
 | `params` | object | The query string. |
 | `secretName` | string | A client secret of the project. Its value replaces `"$CLIENT_SECRET"` in `url` and in every string of `headers`, `data` and `params`. Left out when `"$CLIENT_SECRET"` appears nowhere. |
 | `skapiHeaders` | boolean or `{"user"?: <boolean>, "service"?: <boolean>}` | Sends `x-skapi-user` (the signed-in user's ID) and `x-skapi-service`. |
-| `queue` | string | Queue the request on the server. No colons. |
+| `queue` | string | Queue the request on the server. No colons. The name is shared by every user of the project; put the user's id in it for a queue per user. |
 | `poll` | number or boolean | Milliseconds between checks, 1000 or more (`true` = 1000; `0` does not poll); a shorter one is refused with `INVALID_PARAMETER`. Waits for the answer; makes a queue name when none is given. |
 | `stream` | boolean | Relay the answer as it arrives. Queued and polled like `poll`. |
 | `expires` | number | Seconds the request stays in the history after it settles. |
