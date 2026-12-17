@@ -44,7 +44,7 @@ Calls another API from Skapi's server.
 | `multipart` | boolean | Send `form` as `multipart/form-data`. Files are `FileUpload` values or `ByteArray`s. |
 | `responseType` | `"json"` or `"text"` | Reshapes the answer. An envelope is returned unchanged. |
 | `cref` | string | Your own reference for the request, 1 to 64 letters, digits, `_` or `-`. Stored on it and handed back by the reply, [forwardRequestHistory](#forwardrequesthistory), [forwardRequestStatus](#forwardrequeststatus) and [forwardRequestRead](#forwardrequestread), so a send whose reply was lost can be found instead of sent again. |
-| `notify` | boolean | Status push for a queued request (signed-in users): each status change is sent to this user's realtime connections, and the poll reads at once when one names the request, otherwise once a minute while changes arrive. See [onRequestStatus](#onrequeststatus). |
+| `notify` | boolean | Status push for a queued request (signed-in users), on by default since 2.9.6 (`false` turns it off): each status change is sent to this user's realtime connections, and the poll reads at once when one names the request, otherwise once a minute while changes arrive. See [onRequestStatus](#onrequeststatus). |
 
 `"$ACCESS_TOKEN"` anywhere in `url`, `headers`, `data` or `params` becomes the signed-in user's access token (empty when signed out). In Kotlin strings, write `"\$CLIENT_SECRET"` and `"\$ACCESS_TOKEN"`.
 
@@ -416,7 +416,7 @@ Runnable onRequestStatus(Consumer<Map<String, Object>> callback)  // run() remov
 
 :::
 
-Listens to status changes of this user's forwarded requests sent with `notify`, including ones this client holds no poll for (a request sent from another device, or a pass the server queued to continue one). Returns the function that removes the listener. `callback` runs on a background thread.
+Listens to status changes of this user's forwarded requests sent with `notify` (on by default for queued requests since 2.9.6), including ones this client holds no poll for (a request sent from another device, or a pass the server queued to continue one). Returns the function that removes the listener. `callback` runs on a background thread.
 
 | event | |
 |---|---|

@@ -10,10 +10,10 @@ Gradle (`build.gradle.kts`):
 
 ```kotlin
 dependencies {
-    implementation("com.skapi:skapi-java:2.9.5")
+    implementation("com.skapi:skapi-java:2.9.6")
 
     // Android apps, also:
-    implementation("com.skapi:skapi-android:2.9.5")
+    implementation("com.skapi:skapi-android:2.9.6")
 }
 ```
 
@@ -21,7 +21,7 @@ Gradle (`build.gradle`):
 
 ```groovy
 dependencies {
-    implementation 'com.skapi:skapi-java:2.9.5'
+    implementation 'com.skapi:skapi-java:2.9.6'
 }
 ```
 
@@ -31,7 +31,7 @@ Maven (`pom.xml`):
 <dependency>
     <groupId>com.skapi</groupId>
     <artifactId>skapi-java</artifactId>
-    <version>2.9.5</version>
+    <version>2.9.6</version>
 </dependency>
 ```
 
