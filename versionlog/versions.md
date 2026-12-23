@@ -1,18 +1,26 @@
 # Version History
 
-### Current version: 2.9.7
+### Current version: 2.9.8
 
 ::: code-group
 
 ```kotlin [Kotlin]
-implementation("com.skapi:skapi-kotlin:2.9.7")
+implementation("com.skapi:skapi-kotlin:2.9.8")
 ```
 
 ```kotlin [Java]
-implementation("com.skapi:skapi-java:2.9.7")
+implementation("com.skapi:skapi-java:2.9.8")
 ```
 
 :::
+
+**2.9.8**
+
+Fix:
+
+- **A long-running app no longer slows down as it saves records.** The SDK remembers which record each unique ID belongs to. It kept every one it had seen and went through all of them for each record posted or deleted, so an app that saves tens of thousands of records with a unique ID, such as one that imports files for days, became slower with every record. It now finds a record's unique IDs at once, however many it remembers.
+- **The remembered unique IDs take a limited part of the memory.** The SDK estimates how much memory is free and uses at most about 1% of it for them, forgetting the oldest first. A forgotten unique ID still works: the server looks it up.
+- `SKAPI_VERSION` is `"2.9.8"`.
 
 **2.9.7**
 
