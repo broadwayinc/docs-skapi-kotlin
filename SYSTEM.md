@@ -39,8 +39,8 @@ In the module's `build.gradle.kts` (Maven: see [Using from Java](/introduction/j
 
 ```kotlin
 dependencies {
-    implementation("com.skapi:skapi-kotlin:2.9.8")   // Java code: "com.skapi:skapi-java:2.9.8" instead
-    implementation("com.skapi:skapi-android:2.9.8")  // Android apps only
+    implementation("com.skapi:skapi-kotlin:2.9.9")   // Java code: "com.skapi:skapi-java:2.9.9" instead
+    implementation("com.skapi:skapi-android:2.9.9")  // Android apps only
 }
 
 val skapi = Skapi("<Project ID>")                    // Java: new SkapiJava("<Project ID>")
