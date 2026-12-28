@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: "Skapi"
-  text: "Serverless Backend\nfor Kotlin, Android and Java"
+  text: "Serverless Backend\nfor Kotlin,\nAndroid and Java"
   tagline: "Everything your app needs from a backend, at a lower cost and ready to scale. Start free, manage no servers, and let Skapi grow with your traffic."
 
   actions:
