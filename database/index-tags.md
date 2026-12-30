@@ -309,6 +309,7 @@ skapi.getTags(jsonOf("table" to "albums"))                              // every
 skapi.getTags(jsonOf("tag" to "jazz"))                                  // "jazz" in every table
 skapi.getTags(jsonOf("table" to "albums", "tag" to "jazz"))             // exactly "jazz" in "albums"
 skapi.getTags(jsonOf("table" to "albums", "tag" to "ja", "condition" to ">=")) // starting with "ja"
+skapi.getTags(jsonOf("tag" to "ja", "condition" to ">="))               // starting with "ja", in every table
 ```
 
 ```java [Java]
@@ -317,6 +318,7 @@ skapi.getTags(SkapiJson.obj("table", "albums")).get();                          
 skapi.getTags(SkapiJson.obj("tag", "jazz")).get();                                     // "jazz" in every table
 skapi.getTags(SkapiJson.obj("table", "albums", "tag", "jazz")).get();                  // exactly "jazz" in "albums"
 skapi.getTags(SkapiJson.obj("table", "albums", "tag", "ja", "condition", ">=")).get(); // starting with "ja"
+skapi.getTags(SkapiJson.obj("tag", "ja", "condition", ">=")).get();                    // starting with "ja", in every table
 ```
 
 :::
