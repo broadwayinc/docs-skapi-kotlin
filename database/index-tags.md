@@ -327,18 +327,22 @@ Each item: `table`, `tag`, `number_of_records`.
 
 ### getIndexes
 
-`table` is required.
+Without `table` the indexes of every table are searched. An index of the same name in two tables is two items, each with its own `table` and numbers.
 
 ::: code-group
 
 ```kotlin [Kotlin]
-skapi.getIndexes(jsonOf("table" to "albums"))                     // every index
+skapi.getIndexes()                                                // every index of every table
+skapi.getIndexes(jsonOf("index" to "year"))                       // "year" of each table that has it
+skapi.getIndexes(jsonOf("table" to "albums"))                     // every index of "albums"
 skapi.getIndexes(jsonOf("table" to "albums", "index" to "year"))  // exactly "year"
 skapi.getIndexes(jsonOf("table" to "albums", "index" to "Band.")) // the children of "Band."
 ```
 
 ```java [Java]
-skapi.getIndexes(SkapiJson.obj("table", "albums")).get();                     // every index
+skapi.getIndexes().get();                                                     // every index of every table
+skapi.getIndexes(SkapiJson.obj("index", "year")).get();                       // "year" of each table that has it
+skapi.getIndexes(SkapiJson.obj("table", "albums")).get();                     // every index of "albums"
 skapi.getIndexes(SkapiJson.obj("table", "albums", "index", "year")).get();     // exactly "year"
 skapi.getIndexes(SkapiJson.obj("table", "albums", "index", "Band.")).get();    // the children of "Band."
 ```

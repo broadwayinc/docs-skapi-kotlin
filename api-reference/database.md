@@ -333,17 +333,17 @@ With no query at all: every tag in the project, most used first. Each item: `{"t
 ::: code-group
 
 ```kotlin [Kotlin]
-suspend fun getIndexes(query: JsonObject, fetchOptions: FetchOptions? = null): JsonObject
+suspend fun getIndexes(query: JsonObject? = null, fetchOptions: FetchOptions? = null): JsonObject
 ```
 
 ```java [Java]
 CompletableFuture<Map<String, Object>> getIndexes(Map<String, ?> query, FetchOptions fetchOptions)
-// also getIndexes(query)
+// also getIndexes(query) and getIndexes()
 ```
 
 :::
 
-No sign-in needed. Lists the indexes of a table. See [getIndexes](/database/index-tags#getindexes).
+No sign-in needed. Lists the indexes of a table, or of every table without `table`. See [getIndexes](/database/index-tags#getindexes).
 
 | query key | |
 |---|---|
