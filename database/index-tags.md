@@ -297,7 +297,9 @@ skapi.getTables(SkapiJson.obj("table", "_archive", "condition", "<=")).get();   
 
 :::
 
-Each item: `table`, `number_of_records`, `size`, and `number_of_records_in_access_group_<group>` for the groups you may see (`public` for everyone, up to your own group when signed in).
+Each item: `table`, `number_of_records`, `size`, `last_updated`, and `number_of_records_in_access_group_<group>` for the groups you may see (`public` for everyone, up to your own group when signed in).
+
+`last_updated` is when a record in the table was last added, edited, moved to another access group, or deleted, as a 13 digit timestamp. It follows a change within a few seconds. A table that has not changed since December 31, 2026 has none until its next change.
 
 ### getTags
 
@@ -305,6 +307,7 @@ Each item: `table`, `number_of_records`, `size`, and `number_of_records_in_acces
 
 ```kotlin [Kotlin]
 skapi.getTags()                                                         // every tag, most used first
+skapi.getTags(fetchOptions = FetchOptions(ascending = true))              // every tag, least used first
 skapi.getTags(jsonOf("table" to "albums"))                              // every tag in "albums"
 skapi.getTags(jsonOf("tag" to "jazz"))                                  // "jazz" in every table
 skapi.getTags(jsonOf("table" to "albums", "tag" to "jazz"))             // exactly "jazz" in "albums"
@@ -314,6 +317,7 @@ skapi.getTags(jsonOf("tag" to "ja", "condition" to ">="))               // start
 
 ```java [Java]
 skapi.getTags().get();                                                                 // every tag, most used first
+skapi.getTags(SkapiJson.obj(), new FetchOptionsBuilder().ascending(true).build()).get(); // every tag, least used first
 skapi.getTags(SkapiJson.obj("table", "albums")).get();                                 // every tag in "albums"
 skapi.getTags(SkapiJson.obj("tag", "jazz")).get();                                     // "jazz" in every table
 skapi.getTags(SkapiJson.obj("table", "albums", "tag", "jazz")).get();                  // exactly "jazz" in "albums"

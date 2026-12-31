@@ -1,18 +1,24 @@
 # Version History
 
-### Current version: 2.9.11
+### Current version: 2.9.12
 
 ::: code-group
 
 ```kotlin [Kotlin]
-implementation("com.skapi:skapi-kotlin:2.9.11")
+implementation("com.skapi:skapi-kotlin:2.9.12")
 ```
 
 ```kotlin [Java]
-implementation("com.skapi:skapi-java:2.9.11")
+implementation("com.skapi:skapi-java:2.9.12")
 ```
 
 :::
+
+**2.9.12**
+
+- **`getTables` tells when a table last changed.** `last_updated` is the time a record in the table was last added, edited, moved to another access group, or deleted. See [getTables](/database/index-tags#gettables).
+- **`getTags` can list the least used tags first**, with `ascending = true` in `FetchOptions`. Without a table and a tag it was ignored and the most used tags always came first.
+- `SKAPI_VERSION` is `"2.9.12"`.
 
 **2.9.11**
 
